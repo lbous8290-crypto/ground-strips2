@@ -1,0 +1,16 @@
+GROUND STRIP — fichiers de l’application
+
+Contenu :
+- index.html : application
+- manifest.webmanifest : installation sur l’écran d’accueil
+- sw.js : mise en cache pour une utilisation hors connexion après le premier chargement
+- icon-192.png et icon-512.png : icônes
+
+Installation :
+1. Décompressez le ZIP sur votre PC Windows.
+2. Publiez le contenu du dossier sur un hébergement HTTPS (par exemple GitHub Pages).
+3. Sur l’iPad, ouvrez l’adresse HTTPS dans Safari.
+4. Touchez Partager > Sur l’écran d’accueil > Ajouter.
+
+Les données sont stockées localement dans le navigateur de l’iPad. Utilisez « Exporter les strips » pour faire une sauvegarde.
+Cette version ne se connecte pas à Aurora ni aux systèmes IVAO.

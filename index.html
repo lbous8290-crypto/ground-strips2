@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101923">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GROUND STRIP">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>GROUND STRIP</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101923;--panel:#1a2734;--panel2:#223242;--line:#34485a;--text:#f2f6fa;--muted:#a9bac9;--accent:#55c2b5;--yellow:#f4c96b;--red:#e77b7b}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    header{padding:22px max(18px,env(safe-area-inset-left));padding-top:max(22px,env(safe-area-inset-top));background:#0b121a;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{font-weight:900;letter-spacing:2px;font-size:22px}.sub{color:var(--muted);font-size:12px;margin-top:4px;letter-spacing:.7px}
+    main{max-width:1100px;margin:auto;padding:18px 14px 90px}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+    button{border:0;border-radius:10px;padding:12px 16px;font-weight:750;font-size:15px;cursor:pointer}
+    .primary{background:var(--accent);color:#08201e}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+    .danger{background:#492b32;color:#ffd9dc}.count{margin-left:auto;color:var(--muted);align-self:center;font-size:13px}
+    .empty{border:1px dashed var(--line);border-radius:16px;padding:34px 18px;text-align:center;color:var(--muted);background:var(--panel)}
+    .strip{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;margin:12px 0;padding:14px}
+    .striphead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .callsign{font-size:22px;font-weight:900;letter-spacing:1px}.date{font-size:13px;color:var(--muted)}
+    .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    label{display:block;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.7px;margin-bottom:5px}
+    input{width:100%;background:#0f1821;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px;font:inherit;min-width:0}
+    .checks{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+    .check{display:flex;align-items:center;gap:8px;background:var(--panel2);padding:9px 11px;border-radius:9px;color:var(--text);font-size:13px}
+    .check input{width:19px;height:19px;accent-color:var(--accent)}
+    .stripfoot{display:flex;justify-content:flex-end;margin-top:12px}
+    .hint{color:var(--muted);font-size:12px;line-height:1.5;margin:18px 2px}
+    dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);width:min(560px,calc(100% - 24px));padding:20px}
+    dialog::backdrop{background:#000b}.modalhead{font-size:19px;font-weight:850;margin-bottom:16px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+    @media(max-width:600px){header{align-items:flex-start}.fields{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.count{width:100%;margin-left:0}}
+  </style>
+</head>
+<body>
+<header><div><div class="brand">GROUND STRIP</div><div class="sub">OUTIL INDÉPENDANT · CONTRÔLE SOL</div></div><div class="sub">VERSION 1.0</div></header>
+<main>
+  <div class="toolbar">
+    <button class="primary" id="addBtn">＋ Ajouter un avion</button>
+    <button class="secondary" id="exportBtn">Exporter les strips</button>
+    <button class="secondary" id="importBtn">Importer</button>
+    <input id="importFile" type="file" accept="application/json" hidden>
+    <div class="count" id="count">0 avion</div>
+  </div>
+  <section id="strips"></section>
+  <p class="hint">Les bandelettes sont sauvegardées automatiquement sur cet appareil. Pense à exporter régulièrement une copie de secours. Cette application ne se connecte ni à Aurora ni aux systèmes IVAO.</p>
+</main>
+<dialog id="editor">
+  <form id="stripForm">
+    <div class="modalhead" id="modalTitle">Nouvelle bandelette</div>
+    <div class="formgrid">
+      <div class="full"><label for="f_callsign">CALLSIGN</label><input id="f_callsign" required placeholder="Ex. AFR1234" autocomplete="off"></div>
+      <div><label for="f_clearance">CLAIRANCE AUTORISÉE</label><input id="f_clearance" placeholder="Clairance"></div>
+      <div><label for="f_climb">MONTÉE INITIALE</label><input id="f_climb" placeholder="Ex. 5000 ft"></div>
+      <div class="full"><label for="f_sid">SID DE DÉPART</label><input id="f_sid" placeholder="Nom de la SID"></div>
+      <div><label for="f_date">DATE</label><input id="f_date" type="date"></div>
+      <div><label for="f_push">PUSH & START</label><input id="f_push" placeholder="Heure / remarque"></div>
+      <div><label for="f_taxi">TAXI</label><input id="f_taxi" placeholder="Itinéraire taxi"></div>
+      <div><label for="f_frequency">CHANGEMENT DE FRÉQUENCE</label><input id="f_frequency" placeholder="Fréquence / organisme"></div>
+    </div>
+    <div class="actions"><button type="button" class="secondary" id="cancelBtn">Annuler</button><button class="primary" type="submit">Enregistrer</button></div>
+  </form>
+</dialog>
+<script>
+const KEY='ground-strip-v1';
+let strips=JSON.parse(localStorage.getItem(KEY)||'[]'), editing=null;
+const fields=[['clearance','CLAIRANCE AUTORISÉE'],['climb','MONTÉE INITIALE'],['sid','SID DE DÉPART'],['date','DATE'],['push','PUSH & START'],['taxi','TAXI'],['frequency','CHANGEMENT DE FRÉQUENCE']];
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(strips));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+  $('count').textContent=`${strips.length} avion${strips.length>1?'s':''}`;
+  if(!strips.length){$('strips').innerHTML='<div class="empty"><div style="font-size:30px;margin-bottom:8px">✈</div><strong>Aucune bandelette</strong><p>Appuie sur « Ajouter un avion » pour commencer.</p></div>';return}
+  $('strips').innerHTML=strips.map(s=>`<article class="strip">
+    <div class="striphead"><div><div class="callsign">${esc(s.callsign||'SANS CALLSIGN')}</div><div class="date">${esc(s.date||'Date non renseignée')}</div></div><button class="secondary" onclick="editStrip('${s.id}')">Modifier</button></div>
+    <div class="fields">${fields.map(([k,n])=>`<div><label>${n}</label><input value="${esc(s[k]||'')}" onchange="updateField('${s.id}','${k}',this.value)" aria-label="${n}"></div>`).join('')}</div>
+    <div class="checks">${[['clear','Clairance vérifiée'],['pushDone','Push & Start'],['taxiDone','Taxi effectué'],['freqDone','Fréquence transférée']].map(([k,n])=>`<label class="check"><input type="checkbox" ${s[k]?'checked':''} onchange="updateField('${s.id}','${k}',this.checked)">${n}</label>`).join('')}</div>
+    <div class="stripfoot"><button class="danger" onclick="deleteStrip('${s.id}')">Supprimer</button></div>
+  </article>`).join('');
+}
+function updateField(id,k,v){const s=strips.find(x=>x.id===id);if(s){s[k]=v;localStorage.setItem(KEY,JSON.stringify(strips));if(k==='callsign'||k==='date')render()}}
+function editStrip(id){const s=strips.find(x=>x.id===id);if(!s)return;editing=id;$('modalTitle').textContent='Modifier la bandelette';['callsign',...fields.map(x=>x[0])].forEach(k=>$('f_'+k).value=s[k]||'');$('editor').showModal()}
+function newStrip(){editing=null;$('modalTitle').textContent='Nouvelle bandelette';$('stripForm').reset();$('f_date').value=new Date().toISOString().slice(0,10);$('editor').showModal()}
+function deleteStrip(id){if(confirm('Supprimer cette bandelette ?')){strips=strips.filter(s=>s.id!==id);save()}}
+$('addBtn').onclick=newStrip;$('cancelBtn').onclick=()=>$('editor').close();
+$('stripForm').onsubmit=e=>{e.preventDefault();const obj={};['callsign',...fields.map(x=>x[0])].forEach(k=>obj[k]=$('f_'+k).value.trim());if(editing){const old=strips.find(s=>s.id===editing);Object.assign(old,obj)}else strips.unshift({id:crypto.randomUUID(),...obj,clear:false,pushDone:false,taxiDone:false,freqDone:false});save();$('editor').close()};
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(strips,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ground-strip-sauvegarde.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data))throw Error();if(confirm('Remplacer les bandelettes actuelles par le fichier importé ?')){strips=data;save()}}catch{alert('Fichier invalide.')}e.target.value=''};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
